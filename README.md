@@ -1,7 +1,9 @@
 ##Spark Blender Studio
-A proof of concept pairing Nemotron inference on DGX Spark with native Blender rendering on a Windows RTX laptop. Launch the Spark services with ./start.sh, run one Windows launcher, then use the browser to direct a synthetic desk-lamp scene.
 
-This is a personal demo, not an official NVIDIA or Blender product. It is not production-ready. Read [the validation report](docs/DEMO_READINESS_REPORT.md) before presenting.
+A proof of concept pairing Nemotron inference on DGX Spark with native Blender (v5.3.0) rendering on a Windows laptop. Launch the Spark services with ./start.sh, run one Windows launcher, then use the browser to direct a synthetic desk-lamp scene.
+
+This is a personal demo, not an official NVIDIA or Blender product. It is not production-ready. 
+
 What you can demonstrate
 - Change the lamp housing or individual parts' colors, metallic finish and roughness.
 - Apply studio, warm or dramatic lighting.
