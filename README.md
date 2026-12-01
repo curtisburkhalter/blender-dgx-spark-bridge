@@ -95,31 +95,38 @@ If it fails, keep vision disabled; text tools and UI previews remain usable. You
 6. Ask for a dramatic close-up. Use Save .blend for a leave-behind.
    Guided demo · AI bypassed applies fixed aluminum/lighting/camera steps through the real MCP and Blender stack. It works without vLLM, is explicitly labeled, and never fabricates an AI response. Use it to rehearse the graphics path or identify which side of the system needs attention.
 The UI displays completed renders, not a live viewport stream. The native Blender window shows the editable scene. Preview images are labeled stale when edits occur until a new render replaces them. Reset asks for confirmation and rebuilds only the synthetic scene. .blend saves are timestamped copies under %USERPROFILE%\Documents\SparkBlenderDemo; preview.png in that folder is overwritten by the next preview. Conversation context is in memory and disappears on app restart.
-## Restart after closing Blender
-Closing Blender stops its command bridge. Opening Blender normally does not reload the bridge. Spark services can remain running throughout this sequence; if you stopped them, run ./start.sh on Spark first (or ./start.sh --external-vllm if reusing an existing vLLM server).
-1. Stop any existing SSH tunnel with Ctrl+C in its PowerShell window. Close any remaining demo Blender instance before starting another.
-2. Open PowerShell in the spark-blender-studio folder. Replace the two placeholder values below with your Spark IP address and SSH username, then run:
-$SparkHost = "YOUR_SPARK_IP"
-$SparkUser = "YOUR_SPARK_USERNAME"
+Restart after closing Blender
+Closing Blender stops its command bridge. Opening Blender normally does not reload the bridge. Spark services can keep running. If you stopped them, start them again on Spark:
+./start.sh
 
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-Unblock-File -LiteralPath ".\windows\start-blender.ps1"
+If you are reusing an existing vLLM server, use:
+./start.sh --external-vllm
 
-.\windows\start-blender.ps1 `
-  -SparkHost $SparkHost `
-  -SparkUser $SparkUser `
-  -BlenderPath "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-The execution-policy change lasts only for this PowerShell process. If an organization-enforced policy blocks it, use your approved execution process. Adjust -BlenderPath if Blender is installed elsewhere.
-3. Once the new Blender window opens with its bridge loaded, keep Blender open. If using the standard launcher tunnel, leave PowerShell running and open http://localhost:8081. For the 18081 workaround, press Ctrl+C in that same PowerShell window to stop the launcher's tunnel, then run:
-ssh -N -T `
-  -o ExitOnForwardFailure=yes `
-  -o ServerAliveInterval=15 `
-  -L 127.0.0.1:18081:127.0.0.1:8081 `
-  -R 127.0.0.1:9876:127.0.0.1:9876 `
-  "${SparkUser}@${SparkHost}"
-Keep this terminal open. A silent blinking cursor is expected. The command uses the variables set in step 2, so run it in the same PowerShell window. Do not leave another SSH tunnel using reverse port 9876 running.
-4. With the workaround, open http://localhost:18081. Check that Blender is connected, then click Build scene to start fresh and Render preview to verify rendering.
-The launcher opens a factory-startup Blender session and does not automatically restore a saved .blend file. Save your work before closing Blender if you need to preserve it.
+1. Stop any existing SSH tunnel by pressing Ctrl+C in its PowerShell window. Close any remaining demo Blender instance before starting another.
+2. Open PowerShell in the spark-blender-studio folder. Set your Spark IP and username, then launch Blender with the bridge:
+    $SparkHost = "YOUR_SPARK_IP"
+    $SparkUser = "YOUR_SPARK_USERNAME"
+   
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+    Unblock-File -LiteralPath ".\windows\start-blender.ps1"
+   
+    .\windows\start-blender.ps1 `
+      -SparkHost $SparkHost `
+      -SparkUser $SparkUser `
+      -BlenderPath "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+The execution-policy change lasts only for this PowerShell process. If an organization-enforced policy blocks it, use your approved process. Adjust -BlenderPath if Blender is installed elsewhere.
+3. When Blender opens with its bridge loaded, keep Blender open. With the standard launcher tunnel, leave its PowerShell window running and open http://localhost:8081.
+   For the 18081 workaround, press Ctrl+C in the launcher’s PowerShell window, then run this command in the same window:
+    ssh -N -T `
+      -o ExitOnForwardFailure=yes `
+      -o ServerAliveInterval=15 `
+      -L 127.0.0.1:18081:127.0.0.1:8081 `
+      -R 127.0.0.1:9876:127.0.0.1:9876 `
+      "${SparkUser}@${SparkHost}"
+   
+   Keep the terminal open. A silent blinking cursor is expected. The command uses the variables set in step 2. Do not run another SSH tunnel using reverse port 9876 at the same time.
+4. With the workaround, open http://localhost:18081. Check that Blender is connected, then click Build scene and Render preview.
+The launcher opens a factory-startup Blender session; it does not restore a saved .blend file. Save your work before closing Blender if you want to preserve it.
 ## Controls and recovery
 ./start.sh --status        # Container and connection status
 ./start.sh --check-tools   # Real read-only model tool-call check
