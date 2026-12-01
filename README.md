@@ -95,7 +95,8 @@ If it fails, keep vision disabled; text tools and UI previews remain usable. You
 6. Ask for a dramatic close-up. Use Save .blend for a leave-behind.
    Guided demo · AI bypassed applies fixed aluminum/lighting/camera steps through the real MCP and Blender stack. It works without vLLM, is explicitly labeled, and never fabricates an AI response. Use it to rehearse the graphics path or identify which side of the system needs attention.
 The UI displays completed renders, not a live viewport stream. The native Blender window shows the editable scene. Preview images are labeled stale when edits occur until a new render replaces them. Reset asks for confirmation and rebuilds only the synthetic scene. .blend saves are timestamped copies under %USERPROFILE%\Documents\SparkBlenderDemo; preview.png in that folder is overwritten by the next preview. Conversation context is in memory and disappears on app restart.
-Restart after closing Blender
+
+## Restart after closing Blender
 Closing Blender stops its command bridge. Opening Blender normally does not reload the bridge. Spark services can keep running. If you stopped them, start them again on Spark:
 ./start.sh
 
