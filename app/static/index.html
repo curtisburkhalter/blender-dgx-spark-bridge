@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spark Blender Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><span class="mark">S</span><span>Spark <strong>Blender Studio</strong></span></a>
+    <div class="top-right"><span class="eyebrow">LOCAL AI · LOCAL GRAPHICS</span><span class="poc">PROOF OF CONCEPT</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><div class="eyebrow accent">THE DESIGN DESK</div><h1>Your idea. Two GPUs.<br>One creative workflow.</h1>
+        <p>Direct the design with Nemotron on DGX Spark.<br>Bring it to light with Blender on your RTX laptop.</p></div>
+      <div class="connections" aria-live="polite">
+        <div><span class="dot" id="ai-dot"></span><span><b>DGX Spark</b><small id="ai-status">Checking inference…</small></span><span class="chip">AI</span></div>
+        <div><span class="dot" id="blender-dot"></span><span><b>Windows + Blender</b><small id="blender-status">Checking connection…</small></span><span class="chip">RTX</span></div>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="canvas-panel">
+        <div class="panel-head"><div><span class="eyebrow">01 / PRODUCT STAGE</span><h2>Orbit desk lamp</h2></div><span class="synthetic">SYNTHETIC SCENE</span></div>
+        <div class="preview" id="preview">
+          <div class="empty" id="empty"><div class="lamp-symbol">◒</div><h3>A blank stage, ready to shape.</h3><p>Build the sample scene, then describe<br>the finish, lighting, or camera you want.</p><button class="primary" data-action="build_demo_scene">Build scene <span>↗</span></button></div>
+          <img id="render" alt="Actual Blender render of the synthetic Orbit desk lamp" hidden>
+          <div class="render-label" id="render-label" hidden>ACTUAL BLENDER RENDER</div>
+        </div>
+        <div class="stage-toolbar"><div><button data-action="build_demo_scene" id="reset">Build scene</button><button data-action="render_preview">Render preview</button><button data-action="save_scene">Save .blend</button></div><span id="device">Render device will appear here</span></div>
+        <div class="stage-note"><span class="accent">↳</span> Spark handles reasoning. Your laptop handles the render. Preview appears after rendering.</div>
+      </section>
+      <section class="assistant-panel">
+        <div class="panel-head"><div><span class="eyebrow">02 / DESIGN ASSISTANT</span><h2>Make a change.</h2></div><button id="new-chat" class="quiet" title="Clear chat; keep scene">New chat</button></div>
+        <div class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite">
+          <div class="message assistant"><span class="speaker">STUDIO</span><p>Start with the sample scene. I can change materials, set the lighting, frame a camera, and render the result.</p></div>
+        </div>
+        <div class="suggestions"><button data-prompt="Make the housing brushed aluminum, keep studio lighting, and render an isometric view.">Brushed aluminum ↗</button><button data-prompt="Make the shade matte terracotta, use warm lighting, and render the front view.">Warm terracotta ↗</button><button data-prompt="Use dramatic lighting and render a close-up detail view.">Dramatic close-up ↗</button></div>
+        <form id="chat-form"><label class="sr-only" for="prompt">Describe a design change</label><textarea id="prompt" maxlength="6000" rows="2" placeholder="Make the housing matte black…"></textarea><button class="send" id="send" type="submit" title="Send request">↑</button></form>
+        <div class="assistant-footer"><span id="vision-mode">Checking visual feedback mode…</span><span>Nemotron 3.5 Super VL</span></div>
+      </section>
+    </div>
+    <section class="activity-panel">
+      <div class="activity-heading"><div><span class="eyebrow">03 / BEHIND THE SCENE</span><h2>Live activity</h2></div><span id="run-state" role="status">Ready when you are</span></div>
+      <ol id="activity" aria-live="polite"><li class="muted">Actions, tool results, and render timings will appear here.</li></ol>
+    </section>
+    <footer><span>All geometry in this demo is synthetic. Changes are limited to this sample scene.</span><div><button id="check-tools" class="quiet">Check AI tools</button><button data-action="guided" class="quiet" title="Runs real Blender tools with fixed steps; no AI inference">Guided demo · AI bypassed</button></div></footer>
+    <div id="banner" role="alert" hidden></div>
+  </main>
+</body>
+</html>

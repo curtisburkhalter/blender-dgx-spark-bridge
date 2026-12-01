@@ -1,0 +1,76 @@
+name: spark-blender-studio
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:qwen38-flash-next-arm64-cu130}
+    profiles: [inference]
+    gpus: all
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ${HF_CACHE:-/home/curtburk/.cache/huggingface}:/root/.cache/huggingface
+    shm_size: 8gb
+    command:
+      - ${MODEL:-nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4}
+      - --host
+      - 0.0.0.0
+      - --trust-remote-code
+      - --max-num-seqs
+      - "2"
+      - --max-model-len
+      - ${MAX_MODEL_LEN:-114688}
+      - --gpu-memory-utilization
+      - ${GPU_MEMORY_UTILIZATION:-0.7}
+      - --mamba-backend
+      - flashinfer
+      - --mamba-ssm-cache-dtype
+      - float16
+      - --enable-mamba-cache-stochastic-rounding
+      - --mamba-cache-philox-rounds
+      - "5"
+      - --prefix-match-unit
+      - "16"
+      - --enable-mamba-shared-prefix-checkpoint
+      - --tensor-parallel-size
+      - "1"
+      - --speculative-config.method
+      - mtp
+      - --speculative-config.num_speculative_tokens
+      - "5"
+      - --mamba-cache-mode
+      - align
+      - --chat-template-content-format
+      - string
+      - --reasoning-parser
+      - nemotron_v3
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 120
+      start_period: 120s
+    logging:
+      options: {max-size: "10m", max-file: "3"}
+  studio:
+    build: .
+    # Spark is Linux. Host networking reaches the loopback-only SSH reverse tunnel.
+    network_mode: host
+    environment:
+      MODEL: ${MODEL:-nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4}
+      VLLM_BASE_URL: http://127.0.0.1:8000/v1
+      BLENDER_URL: http://127.0.0.1:9876
+      BLENDER_TOKEN_FILE: /run/secrets/blender_token
+      VISION_ENABLED: ${VISION_ENABLED:-0}
+    secrets: [blender_token]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      options: {max-size: "10m", max-file: "3"}
+secrets:
+  blender_token:
+    file: ${HOME}/.config/spark-blender-demo/bridge-token

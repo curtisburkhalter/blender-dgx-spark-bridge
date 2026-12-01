@@ -1,0 +1,15 @@
+test_01_local_security_and_initial_status (__main__.Integration.test_01_local_security_and_initial_status) ... ok
+test_02_build_and_rebuild_real_scene (__main__.Integration.test_02_build_and_rebuild_real_scene) ... ok
+test_03_agent_real_mcp_scene_edits_and_png (__main__.Integration.test_03_agent_real_mcp_scene_edits_and_png) ... ok
+test_04_guided_mode_and_save_are_real (__main__.Integration.test_04_guided_mode_and_save_are_real) ... ok
+test_05_failure_modes_recover_and_loop_is_bounded (__main__.Integration.test_05_failure_modes_recover_and_loop_is_bounded) ... ok
+test_06_concurrent_request_is_rejected (__main__.Integration.test_06_concurrent_request_is_rejected) ... ok
+test_06b_browser_disconnect_releases_lock (__main__.Integration.test_06b_browser_disconnect_releases_lock) ... ok
+test_07_real_tool_and_vision_adapters (__main__.Integration.test_07_real_tool_and_vision_adapters) ... ok
+test_08_vision_enabled_agent_sends_actual_render (__main__.Integration.test_08_vision_enabled_agent_sends_actual_render) ... ok
+test_09_blender_disconnect_is_visible_and_recoverable (__main__.Integration.test_09_blender_disconnect_is_visible_and_recoverable) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 32.212s
+
+OK
