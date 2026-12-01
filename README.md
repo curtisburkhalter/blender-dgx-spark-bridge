@@ -31,7 +31,7 @@ This is a personal demo, not an official NVIDIA or Blender product. It is not pr
 - Windows 11, PowerShell 5.1 or newer, and OpenSSH Client (ssh in PowerShell). The laptop does not need an SSH server.
 - Blender, version 5.3 or newer, with a current NVIDIA driver supporting that Blender version and your RTX GPU. Use an official Blender build with Cycles and denoising.
 - This same extracted demo folder. The launcher uses only windows/start-blender.ps1 and windows/blender_bridge.py.
-  The software integration tests ran on Linux Blender 4.3.2 with CPU rendering, not your Windows GPU. Other Blender versions and the PowerShell launcher still require target-machine validation.
+  
 ## First launch
 ### 1. Spark
 Extract the download on Spark, open the spark-blender-studio folder, then:
