@@ -12,15 +12,14 @@ This is a personal demo, not an official NVIDIA or Blender product. It is not pr
 - See MCP actions and measured Blender render times in the browser.
   The scene is synthetic and generated in code. Tools are deliberately restricted to this scene. This version does not generate arbitrary geometry, edit a customer's existing .blend files, run arbitrary Python, or call asset-generation/cloud services.
 ## Architecture
-Location	Process	Connection
-DGX Spark	vLLM container	Loopback 127.0.0.1:8000
-DGX Spark	Web UI, agent and official-SDK MCP server in one app container	Loopback 127.0.0.1:8081; MCP uses stdio
-Windows	Native Blender with the bundled, standard-library-only bridge	Loopback 127.0.0.1:9876
-Windows	OpenSSH client	Forwards local UI port 8081 to Spark; reverse-forwards Spark port 9876 to Blender
-Windows	Browser	http://localhost:8081
+| Location | Process | Connection |
+|---|---|---|
+| DGX Spark | vLLM container | Loopback `127.0.0.1:8000` |
+| DGX Spark | Web UI, agent, and official-SDK MCP server in one app container | Loopback `127.0.0.1:8081`; MCP uses stdio |
+| Windows | Native Blender with the bundled, standard-library-only bridge | Loopback `127.0.0.1:9876` |
+| Windows | OpenSSH client | Forwards local UI port 8081 to Spark; reverse-forwards Spark port 9876 to Blender |
+| Windows | Browser | [http://localhost:8081](http://localhost:8081) |
 
-
-The MCP server runs on Spark. The Windows endpoint is a bounded Blender command bridge, not a second MCP server. Keeping MCP dependencies in the app container avoids Python/pip/Docker installation on Windows. Blender executes its API on its main thread. The bridge uses Blender's timer in the GUI; integration tests also exercise a headless main-thread server.
 ## Prerequisites
 ### Spark
 - Linux on Arm, NVIDIA driver and a working NVIDIA Container Toolkit.
