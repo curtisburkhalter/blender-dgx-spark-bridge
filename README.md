@@ -2,7 +2,7 @@
 
 ![Dashboard screenshot](blender-screenshot.png)
 
-A proof of concept pairing Nemotron inference on DGX Spark with native Blender (v5.3.0) rendering on a Windows laptop. Launch the Spark services with ./start.sh, run one Windows launcher, then use the browser to direct a synthetic desk-lamp scene.
+A proof of concept pairing Nvidia Nemotron inference on DGX Spark with native Blender (v5.3.0) rendering on a Windows laptop. Launch the Spark services with ./start.sh, run one Windows launcher, then use the browser to direct a synthetic desk-lamp scene.
 
 This is a personal demo, not an official NVIDIA or Blender product. It is not production-ready. 
 
