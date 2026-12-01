@@ -181,19 +181,32 @@ If a tunnel fails, close the old demo Blender instance before restarting the Win
 - Tool/model output is rendered as text. Cross-origin browser mutations and unexpected Host headers are rejected. Scene/model content can still contain prompt injection; the agent prompt treats it as untrusted, and allowlisted tools reduce impact. This is not a complete prompt-injection defense.
 - No cloud model/asset APIs are used. Initial dependency/model downloads require network access; --trust-remote-code allows code from the selected model repository, as in your supplied recipe. Review that source in accordance with your environment's policy.
 - Direct and transitive Python dependencies are pinned in requirements.lock; direct dependencies are listed in requirements.txt. The vLLM tag is exactly your supplied tag, not an immutable digest. Capture a known-good digest after target validation if you need bit-for-bit repeatability.
+I’d split the tests into two short paths, put each command sequence in its own code block, and keep the test coverage notes underneath.
+
 ## Tests
-For a developer with Python 3.12 and Blender available:
+
+Run the integration tests with **Python 3.12** and Blender installed:
+
+```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.lock
 python tests/integration.py
-This launches an actual Blender process, actual backend and actual MCP subprocesses. Only the OpenAI-compatible model endpoint is a deterministic fixture. Tests check real scene state, PNG bytes and .blend output, model argument/error handling, concurrency, loop limits, security boundaries and optional image forwarding. They do not assert that a mock successfully called another mock.
+```
 
-Optional browser test (requires Playwright 1.62.0 and its Chromium browser):
+These tests launch Blender, the backend, and MCP subprocesses. The OpenAI-compatible model endpoint is the only deterministic fixture. Coverage includes scene state, PNG and `.blend` output, model arguments and errors, concurrency, loop limits, security boundaries, and optional image forwarding.
+
+### Optional browser test
+
+This requires **Playwright 1.62.0** and its Chromium browser:
+
+```bash
 pip install playwright==1.62.0
 playwright install chromium
 python tests/browser.py
-Test renderers run CPU-only with denoising explicitly disabled because the available Linux Blender build lacks OpenImageDenoise. Windows uses the official build's normal denoising and OptiX/CUDA detection. See the review report for checks actually performed and unverified target requirements.
+```
+
+Test renders run on CPU with denoising disabled because the available Linux Blender build lacks OpenImageDenoise. Windows uses the official Blender build with its normal denoising and OptiX/CUDA detection. See the review report for completed checks and requirements that still need target-machine validation.
 ## Before production use
 - Add application-level identity, authorization and audit logs before any remote/shared hosting.
 - Add per-user sessions, output ownership and stronger isolation of graphics operations.
