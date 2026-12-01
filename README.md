@@ -1,17 +1,17 @@
-##Spark Blender Studio
+## Spark Blender Studio
 
 A proof of concept pairing Nemotron inference on DGX Spark with native Blender (v5.3.0) rendering on a Windows laptop. Launch the Spark services with ./start.sh, run one Windows launcher, then use the browser to direct a synthetic desk-lamp scene.
 
 This is a personal demo, not an official NVIDIA or Blender product. It is not production-ready. 
 
-What you can demonstrate
+## What you can demonstrate
 - Change the lamp housing or individual parts' colors, metallic finish and roughness.
 - Apply studio, warm or dramatic lighting.
 - Frame isometric, front, side and detail camera views.
 - Render real PNG previews and save a .blend file on the laptop.
 - See MCP actions and measured Blender render times in the browser.
   The scene is synthetic and generated in code. Tools are deliberately restricted to this scene. This version does not generate arbitrary geometry, edit a customer's existing .blend files, run arbitrary Python, or call asset-generation/cloud services.
-Architecture
+## Architecture
 Location	Process	Connection
 DGX Spark	vLLM container	Loopback 127.0.0.1:8000
 DGX Spark	Web UI, agent and official-SDK MCP server in one app container	Loopback 127.0.0.1:8081; MCP uses stdio
@@ -21,20 +21,20 @@ Windows	Browser	http://localhost:8081
 
 
 The MCP server runs on Spark. The Windows endpoint is a bounded Blender command bridge, not a second MCP server. Keeping MCP dependencies in the app container avoids Python/pip/Docker installation on Windows. Blender executes its API on its main thread. The bridge uses Blender's timer in the GUI; integration tests also exercise a headless main-thread server.
-Prerequisites
-Spark
+## Prerequisites
+### Spark
 - Linux on Arm, NVIDIA driver and a working NVIDIA Container Toolkit.
 - Docker Engine with Compose v2 supporting gpus: all (Compose 2.30+).
 - Python 3, curl, and an SSH server reachable from the laptop; SSH TCP forwarding must be allowed.
 - Sufficient free storage for the chosen container and model. First model download and kernel compilation can take substantial time; no fixed first-start time is promised.
 - Your supplied vLLM image must support this Nemotron model, the recipe flags and qwen3_coder tool parsing. Its availability and GPU operation were not verified in the build environment.
-Windows laptop
+### Windows laptop
 - Windows 11, PowerShell 5.1 or newer, and OpenSSH Client (ssh in PowerShell). The laptop does not need an SSH server.
 - Blender, version 5.3 or newer, with a current NVIDIA driver supporting that Blender version and your RTX GPU. Use an official Blender build with Cycles and denoising.
 - This same extracted demo folder. The launcher uses only windows/start-blender.ps1 and windows/blender_bridge.py.
   The software integration tests ran on Linux Blender 4.3.2 with CPU rendering, not your Windows GPU. Other Blender versions and the PowerShell launcher still require target-machine validation.
-First launch
-1. Spark
+## First launch
+### 1. Spark
 Extract the download on Spark, open the spark-blender-studio folder, then:
 chmod +x start.sh
 ./start.sh
@@ -46,7 +46,7 @@ The supplied inference command is preserved, with explicit container binding plu
 The model, container tag, memory utilization and context limit are configurable in .env. The default cache path is detected from your Spark home directory. If your working cache is under a different account or directory, set HF_CACHE explicitly (for example, /home/<your-spark-user-name>/.cache/huggingface). No model weights are bundled.
 
 Already running your recipe on port 8000? Use ./start.sh --external-vllm. The script leaves it running and starts only the app. That existing server must have the two tool-calling flags above. The app's configured MODEL must match /v1/models. The script never removes an unrelated container or tries to load another model over its memory.
-2. Windows laptop
+### 2. Windows laptop
 Extract the same download, open PowerShell in its spark-blender-studio folder, and run the command printed on Spark. Replace <your-spark-IP> and <your-spark-user-name> with your own values before running any command below:
 .\windows\start-blender.ps1 -SparkHost <your-spark-IP> -SparkUser <your-spark-user-name>
 Run the following in the same PowerShell window before launching. These were the additional Windows setup commands used during troubleshooting:
@@ -62,7 +62,7 @@ Custom install or SSH key:
   -BlenderPath "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" `
   -IdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
 Keep the launcher terminal and the new Blender instance open. Your existing Blender work session is not reused or closed. No inbound Windows firewall rule or publicly exposed Blender port is needed.
-Windows port conflict workaround used in this setup
+## Windows port conflict workaround used in this setup
 The Studio service on Spark uses 8081, changed from 8080. If VS Code is already forwarding local port 8081, stop that forwarding in its Ports panel before using the launcher's tunnel.
 
 Alternatively, use 18081 on Windows while keeping 8081 on Spark. After the launcher has started the demo Blender instance and loaded its bridge, stop the launcher's SSH tunnel with Ctrl+C, keep that Blender instance open, and run this in PowerShell:
@@ -74,20 +74,20 @@ Studio on Spark	127.0.0.1:8081	127.0.0.1:8081
 Blender bridge on Windows	127.0.0.1:9876	127.0.0.1:9876
 
 
-3. Browser and one-time compatibility checks
+### 3. Browser and one-time compatibility checks
 Open http://localhost:8081 on the laptop, or http://localhost:18081 with the manual tunnel. Both connection indicators should be green. Click Build scene, then on Spark run:
 ./start.sh --check-tools
 Startup also runs this check automatically. It makes a real model request and checks for a parsed scene_info call; it does not edit the scene. Then try:
 Make the housing brushed aluminum, keep studio lighting, and render an isometric view.
 
 Check that the activity feed shows actual tool calls and a render appears. The device label should name OPTIX / your RTX GPU or CUDA. If it reports CPU, the tool path works but the intended GPU demonstration has not passed. This is a required pre-presentation check, not a performance guarantee.
-Optional visual feedback
+## Optional visual feedback
 By default, Blender images appear in the UI, while Nemotron receives text tool results. This keeps the baseline independent of multimodal chat-template compatibility. To test sending actual renders to Nemotron:
 ./start.sh --check-vision
 This renders a small image and checks whether your exact vLLM configuration accepts the image and returns a structured tool call. It verifies request compatibility, not visual reasoning accuracy. If it passes, set VISION_ENABLED=1 in .env and run ./start.sh again. Images will then be returned to the model after renders.
 
 If it fails, keep vision disabled; text tools and UI previews remain usable. Your supplied --chat-template-content-format string is preserved, so multimodal handling is explicitly checked rather than assumed. Do not silently change a working serving recipe just to enable this optional path.
-Demo runbook
+## Demo runbook
 1. Start Spark, connect the Windows launcher, and check both indicators.
 2. Click Build scene, then Render preview to warm up Blender and confirm the render device.
 3. Run Check AI tools or ./start.sh --check-tools.
@@ -96,7 +96,7 @@ Demo runbook
 6. Ask for a dramatic close-up. Use Save .blend for a leave-behind.
    Guided demo · AI bypassed applies fixed aluminum/lighting/camera steps through the real MCP and Blender stack. It works without vLLM, is explicitly labeled, and never fabricates an AI response. Use it to rehearse the graphics path or identify which side of the system needs attention.
 The UI displays completed renders, not a live viewport stream. The native Blender window shows the editable scene. Preview images are labeled stale when edits occur until a new render replaces them. Reset asks for confirmation and rebuilds only the synthetic scene. .blend saves are timestamped copies under %USERPROFILE%\Documents\SparkBlenderDemo; preview.png in that folder is overwritten by the next preview. Conversation context is in memory and disappears on app restart.
-Restart after closing Blender
+## Restart after closing Blender
 Closing Blender stops its command bridge. Opening Blender normally does not reload the bridge. Spark services can remain running throughout this sequence; if you stopped them, run ./start.sh on Spark first (or ./start.sh --external-vllm if reusing an existing vLLM server).
 1. Stop any existing SSH tunnel with Ctrl+C in its PowerShell window. Close any remaining demo Blender instance before starting another.
 2. Open PowerShell in the spark-blender-studio folder. Replace the two placeholder values below with your Spark IP address and SSH username, then run:
@@ -121,7 +121,7 @@ ssh -N -T `
 Keep this terminal open. A silent blinking cursor is expected. The command uses the variables set in step 2, so run it in the same PowerShell window. Do not leave another SSH tunnel using reverse port 9876 running.
 4. With the workaround, open http://localhost:18081. Check that Blender is connected, then click Build scene to start fresh and Render preview to verify rendering.
 The launcher opens a factory-startup Blender session and does not automatically restore a saved .blend file. Save your work before closing Blender if you need to preserve it.
-Controls and recovery
+## Controls and recovery
 ./start.sh --status        # Container and connection status
 ./start.sh --check-tools   # Real read-only model tool-call check
 ./start.sh --check-vision  # Real image-input compatibility check
@@ -144,7 +144,7 @@ Action fails or connection drops mid-render	Check Blender before retrying. There
 Model output limit	Ask for one change at a time. Reasoning is disabled per request to keep bounded demo actions short.
 
 
-Reliability, security and limits
+## Reliability, security and limits
 - One action at a time; up to eight model rounds and twelve tools per user request. Each model response is capped at 2,048 output tokens, with reasoning disabled and temperature 0.1. These are demo choices, not a measured quality optimum.
 - Model timeout: 90 seconds per call; Blender bridge timeout: 100 seconds; overall request timeout: five minutes. Rendering blocks Blender while active. After a timeout, the render may still finish; check its state before repeating an edit.
 - MCP validates tool schemas; Blender independently restricts operation names, scene parts, finish values, render size (128–1,536 pixels square), and samples (1–128). No shell/Python execution tool is exposed.
@@ -153,7 +153,7 @@ Reliability, security and limits
 - Tool/model output is rendered as text. Cross-origin browser mutations and unexpected Host headers are rejected. Scene/model content can still contain prompt injection; the agent prompt treats it as untrusted, and allowlisted tools reduce impact. This is not a complete prompt-injection defense.
 - No cloud model/asset APIs are used. Initial dependency/model downloads require network access; --trust-remote-code allows code from the selected model repository, as in your supplied recipe. Review that source in accordance with your environment's policy.
 - Direct and transitive Python dependencies are pinned in requirements.lock; direct dependencies are listed in requirements.txt. The vLLM tag is exactly your supplied tag, not an immutable digest. Capture a known-good digest after target validation if you need bit-for-bit repeatability.
-Tests
+## Tests
 For a developer with Python 3.12 and Blender available:
 python -m venv .venv
 source .venv/bin/activate
@@ -166,13 +166,13 @@ pip install playwright==1.62.0
 playwright install chromium
 python tests/browser.py
 Test renderers run CPU-only with denoising explicitly disabled because the available Linux Blender build lacks OpenImageDenoise. Windows uses the official build's normal denoising and OptiX/CUDA detection. See the review report for checks actually performed and unverified target requirements.
-Before production use
+## Before production use
 - Add application-level identity, authorization and audit logs before any remote/shared hosting.
 - Add per-user sessions, output ownership and stronger isolation of graphics operations.
 - Validate model/image/driver/Blender combinations, pin known-good image digests, and measure model task success.
 - Add cancellation and durable job state for long renders and network interruptions.
 - Expand automated coverage and deployment controls for the chosen deployment environment.
-References
+## References
 - NVIDIA model card and tool-calling examples
 - Official MCP Python SDK
 - Blender Python API
