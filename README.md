@@ -128,28 +128,49 @@ The execution-policy change lasts only for this PowerShell process. If an organi
    Keep the terminal open. A silent blinking cursor is expected. The command uses the variables set in step 2. Do not run another SSH tunnel using reverse port 9876 at the same time.
 4. With the workaround, open http://localhost:18081. Check that Blender is connected, then click Build scene and Render preview.
 The launcher opens a factory-startup Blender session; it does not restore a saved .blend file. Save your work before closing Blender if you want to preserve it.
+I’d split it into **Quick commands**, **Shutdown**, and **Troubleshooting**. Put related commands together in one code block, and use a table for symptoms and first checks.
+
 ## Controls and recovery
-./start.sh --status        # Container and connection status
-./start.sh --check-tools   # Real read-only model tool-call check
-./start.sh --check-vision  # Real image-input compatibility check
-./start.sh --stop          # Stop this project's containers; retain cache and outputs
+
+### Quick commands
+
+| What you want to do | Command |
+|---|---|
+| Check container and connection status | `./start.sh --status` |
+| Check model tool calling | `./start.sh --check-tools` |
+| Check image input support | `./start.sh --check-vision` |
+| Prepare local config without starting services | `./start.sh --prepare` |
+| Stop this project’s containers | `./start.sh --stop` |
+
+To inspect service logs:
+
+```bash
 docker compose logs --tail=100 studio
 docker compose logs --tail=100 vllm
---build and -d are accepted; both behaviors are already the default. Run ./start.sh --prepare to generate local config/token without starting any service. Interrupting the startup wait leaves containers running so progress is not lost. Repeated starts reuse Compose-managed containers and the model cache. If you used external vLLM, --stop leaves that external container alone.
+```
 
-To end the demo, stop the SSH launcher with Ctrl+C, save/close the demo Blender instance, and stop the Spark containers. After a tunnel failure, close the previous demo Blender instance before restarting the Windows launcher.
-Symptom	First check
-Port 8000 already occupied	Reuse your server with --external-vllm, or stop it yourself before loading this model.
-vLLM exits immediately	Read vLLM logs for unsupported flags/image/model errors. The exact supplied image has not been verified here.
-vLLM runs out of memory	Ensure another GPU container is not loaded. If necessary, reduce MAX_MODEL_LEN in .env and restart; this changes your recipe and must be revalidated.
-UI is unreachable	Start Spark services, keep the Windows SSH launcher open, use localhost:8081 on the laptop.
-Blender disconnected	Check the launcher, Blender system console, and whether SSH permits TCP forwarding. Do not expose port 9876 to the LAN.
-Local/tunnel port is occupied	Close the previous launcher and demo Blender instance. Spark: ss -ltnp identifies a listener.
-AI responds in prose without changing the scene	Run --check-tools; verify the parser flags and exact served model name.
-GPU label says CPU	Check the NVIDIA driver and Blender Preferences > System > Cycles Render Devices. The bridge prefers OptiX, then CUDA, and visibly reports CPU fallback. Restart the launcher after fixing the driver.
-Action fails or connection drops mid-render	Check Blender before retrying. There are no automatic mutation retries; edits or a render may already have completed.
-Model output limit	Ask for one change at a time. Reasoning is disabled per request to keep bounded demo actions short.
+`--build` and `-d` are accepted, but both behaviors are already the default. Interrupting the startup wait leaves containers running. Repeated starts reuse Compose-managed containers and the model cache. If you use external vLLM, `--stop` leaves that container alone.
 
+### End or reconnect the demo
+
+To end the demo, press **Ctrl+C** in the Windows SSH launcher, save and close the demo Blender instance, then stop the Spark containers with `./start.sh --stop`.
+
+If a tunnel fails, close the old demo Blender instance before restarting the Windows launcher.
+
+### Troubleshooting
+
+| Symptom | First check |
+|---|---|
+| Port 8000 is already occupied | Reuse the running server with `./start.sh --external-vllm`, or stop it before loading this model. |
+| vLLM exits immediately | Check its logs for unsupported flags, image, or model errors. The supplied image has not been verified in the build environment. |
+| vLLM runs out of memory | Check for another GPU container. If needed, reduce `MAX_MODEL_LEN` in `.env` and restart; revalidate the changed configuration. |
+| UI is unreachable | Make sure Spark services are running, the Windows SSH launcher is open, and you’re using `http://localhost:8081`. |
+| Blender is disconnected | Check the launcher, Blender’s system console, and whether SSH allows TCP forwarding. Keep port 9876 off the LAN. |
+| A local or tunnel port is occupied | Close the previous launcher and demo Blender instance. On Spark, use `ss -ltnp` to identify the listener. |
+| AI replies in prose without changing the scene | Run `./start.sh --check-tools`; confirm the parser flags and served model name. |
+| GPU label says CPU | Check the NVIDIA driver and Blender’s **Preferences → System → Cycles Render Devices**. The bridge tries OptiX, then CUDA, and reports CPU fallback. Restart the launcher after fixing the driver. |
+| An action fails or the connection drops during rendering | Check Blender before retrying. An edit or render may have completed; actions are not retried automatically. |
+| The model reaches its output limit | Ask for one change at a time. Reasoning is disabled per request to keep demo actions short. |
 
 ## Reliability, security and limits
 - One action at a time; up to eight model rounds and twelve tools per user request. Each model response is capped at 2,048 output tokens, with reasoning disabled and temperature 0.1. These are demo choices, not a measured quality optimum.
