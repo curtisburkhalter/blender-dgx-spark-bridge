@@ -61,17 +61,42 @@ Custom install or SSH key:
   -BlenderPath "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" `
   -IdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
 Keep the launcher terminal and the new Blender instance open. Your existing Blender work session is not reused or closed. No inbound Windows firewall rule or publicly exposed Blender port is needed.
-## Windows port conflict workaround used in this setup
-The Studio service on Spark uses 8081, changed from 8080. If VS Code is already forwarding local port 8081, stop that forwarding in its Ports panel before using the launcher's tunnel.
+I’d make the workaround a clearly separated alternative, put the SSH command in a code block, and use a table to compare the two browser addresses:
 
-Alternatively, use 18081 on Windows while keeping 8081 on Spark. After the launcher has started the demo Blender instance and loaded its bridge, stop the launcher's SSH tunnel with Ctrl+C, keep that Blender instance open, and run this in PowerShell:
-ssh -N -T -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -L 127.0.0.1:18081:127.0.0.1:8081 -R 127.0.0.1:9876:127.0.0.1:9876 <your-spark-user-name>@<your-spark-IP>
-Keep this terminal open. A silent terminal with a blinking cursor is expected: -N -T runs forwarding without opening a remote shell. Open http://localhost:18081 in the Windows browser. This command creates the tunnels only; it does not start Blender or load its bridge. Do not run it alongside another tunnel using reverse port 9876.
-Endpoint	Normal launcher	Manual workaround
-Windows browser	http://localhost:8081	http://localhost:18081
-Studio on Spark	127.0.0.1:8081	127.0.0.1:8081
-Blender bridge on Windows	127.0.0.1:9876	127.0.0.1:9876
+## Windows port conflict workaround
 
+The Studio service on Spark uses port `8081` (previously `8080`). If VS Code is already forwarding local port `8081`, stop that forwarding in its **Ports** panel before starting the demo launcher.
+
+### Option 1: Use the standard port
+
+Keep the launcher’s SSH tunnel running and open [http://localhost:8081](http://localhost:8081) in your Windows browser.
+
+### Option 2: Use port 18081 on Windows
+
+After the launcher has opened Blender and loaded its bridge:
+
+1. Keep Blender open.
+2. Press **Ctrl+C** in the launcher’s PowerShell window to stop its SSH tunnel.
+3. Start the alternate tunnel in PowerShell. Replace the placeholders with your Spark username and IP address:
+
+```powershell
+ssh -N -T `
+  -o ExitOnForwardFailure=yes `
+  -o ServerAliveInterval=15 `
+  -L 127.0.0.1:18081:127.0.0.1:8081 `
+  -R 127.0.0.1:9876:127.0.0.1:9876 `
+  YOUR_SPARK_USERNAME@YOUR_SPARK_IP
+```
+
+Keep this terminal open. A silent terminal with a blinking cursor is expected: `-N -T` forwards the ports without opening a remote shell. This command starts the tunnels only; it does not launch Blender or load its bridge. Don’t run it while another tunnel is using reverse port `9876`.
+
+Then open [http://localhost:18081](http://localhost:18081).
+
+| Endpoint | Standard setup | Port 18081 workaround |
+|---|---|---|
+| Windows browser | `http://localhost:8081` | `http://localhost:18081` |
+| Studio on Spark | `127.0.0.1:8081` | `127.0.0.1:8081` |
+| Blender bridge on Windows | `127.0.0.1:9876` | `127.0.0.1:9876` |
 
 ### 3. Browser and one-time compatibility checks
 Open http://localhost:8081 on the laptop, or http://localhost:18081 with the manual tunnel. Both connection indicators should be green. Click Build scene, then on Spark run:
