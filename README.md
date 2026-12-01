@@ -16,9 +16,9 @@ This is a personal demo, not an official NVIDIA or Blender product. It is not pr
 |---|---|---|
 | DGX Spark | vLLM container | Loopback `127.0.0.1:8000` |
 | DGX Spark | Web UI, agent, and official-SDK MCP server in one app container | Loopback `127.0.0.1:8081`; MCP uses stdio |
-| Windows | Native Blender with the bundled, standard-library-only bridge | Loopback `127.0.0.1:9876` |
-| Windows | OpenSSH client | Forwards local UI port 8081 to Spark; reverse-forwards Spark port 9876 to Blender |
-| Windows | Browser | [http://localhost:8081](http://localhost:8081) |
+| Windows Laptop | Native Blender with the bundled, standard-library-only bridge | Loopback `127.0.0.1:9876` |
+| Windows Laptop | OpenSSH client | Forwards local UI port 8081 to Spark; reverse-forwards Spark port 9876 to Blender |
+| Windows Laptop | Browser | [http://localhost:8081](http://localhost:8081) |
 
 ## Prerequisites
 ### Spark
