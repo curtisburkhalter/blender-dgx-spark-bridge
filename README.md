@@ -33,36 +33,70 @@ This is a personal demo, not an official NVIDIA or Blender product. It is not pr
 - This same extracted demo folder. The launcher uses only windows/start-blender.ps1 and windows/blender_bridge.py.
   
 ## First launch
-### 1. Spark
-Extract the download on Spark, open the spark-blender-studio folder, then:
+
+### 1. Start services on DGX Spark
+
+Extract the download on Spark, open the `spark-blender-studio` folder, and start the app:
+
+```bash
 chmod +x start.sh
 ./start.sh
-The script creates .env with your home-directory Hugging Face cache, generates a private bridge token, builds the app, starts vLLM, waits for inference readiness and checks a real, read-only model tool call. It prints the Windows launcher command while the model is loading. Run it as your normal Docker-enabled user, not with sudo, so it uses the correct cache and private token.
+```
 
-The supplied inference command is preserved, with explicit container binding plus:
+Run this as your normal Docker-enabled user, without `sudo`. The script creates `.env`, generates a private bridge token, builds the app, starts vLLM, waits for it to become ready, and checks a real, read-only model tool call. It prints the Windows launcher command while the model loads.
+
+The supplied vLLM command includes these tool-calling flags:
+
+```text
 --enable-auto-tool-choice
 --tool-call-parser qwen3_coder
-The model, container tag, memory utilization and context limit are configurable in .env. The default cache path is detected from your Spark home directory. If your working cache is under a different account or directory, set HF_CACHE explicitly (for example, /home/<your-spark-user-name>/.cache/huggingface). No model weights are bundled.
+```
 
-Already running your recipe on port 8000? Use ./start.sh --external-vllm. The script leaves it running and starts only the app. That existing server must have the two tool-calling flags above. The app's configured MODEL must match /v1/models. The script never removes an unrelated container or tries to load another model over its memory.
-### 2. Windows laptop
-Extract the same download, open PowerShell in its spark-blender-studio folder, and run the command printed on Spark. Replace <your-spark-IP> and <your-spark-user-name> with your own values before running any command below:
-.\windows\start-blender.ps1 -SparkHost <your-spark-IP> -SparkUser <your-spark-user-name>
-Run the following in the same PowerShell window before launching. These were the additional Windows setup commands used during troubleshooting:
+You can configure the model, container tag, memory utilization, and context limit in `.env`. The default Hugging Face cache path is detected from your Spark home directory. If you need to set it manually, add `HF_CACHE` to `.env`, for example:
+
+```text
+HF_CACHE=/home/YOUR_SPARK_USERNAME/.cache/huggingface
+```
+
+No model weights are bundled.
+
+**Already running vLLM on port 8000?** Start only the app with:
+
+```bash
+./start.sh --external-vllm
+```
+
+The existing server must use the tool-calling flags above, and the app’s `MODEL` setting must match the model name shown by `/v1/models`. This option leaves the existing server running.
+
+### 2. Connect from your Windows laptop
+
+Extract the same download on your laptop. Open PowerShell in the `spark-blender-studio` folder and replace the placeholders with your Spark IP address and username:
+
+```powershell
+$SparkHost = "YOUR_SPARK_IP"
+$SparkUser = "YOUR_SPARK_USERNAME"
+
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 Unblock-File -LiteralPath ".\windows\start-blender.ps1"
-.\windows\start-blender.ps1 -SparkHost <your-spark-IP> -SparkUser <your-spark-user-name>
-The execution-policy setting applies only to this PowerShell process and disappears when the window closes. If your organization enforces a policy that blocks this, use its approved execution process.
 
-The launcher finds Blender in C:\Program Files\Blender Foundation, retrieves the bridge token over SSH without printing it, opens a new factory-startup Blender instance, and establishes both encrypted tunnels. Verify the SSH fingerprint on first connection. SSH may request your password twice; an existing SSH key/agent avoids repeated prompts.
+.\windows\start-blender.ps1 `
+  -SparkHost $SparkHost `
+  -SparkUser $SparkUser
+```
 
-Custom install or SSH key:
-.\windows\start-blender.ps1 -SparkHost <your-spark-IP> -SparkUser <your-spark-user-name> `
+The execution-policy setting applies only to this PowerShell window. If your organization blocks it, use its approved process.
+
+To specify a custom Blender path or SSH key, add the relevant options:
+
+```powershell
+.\windows\start-blender.ps1 `
+  -SparkHost $SparkHost `
+  -SparkUser $SparkUser `
   -BlenderPath "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" `
   -IdentityFile "$env:USERPROFILE\.ssh\id_ed25519"
-Keep the launcher terminal and the new Blender instance open. Your existing Blender work session is not reused or closed. No inbound Windows firewall rule or publicly exposed Blender port is needed.
-I’d make the workaround a clearly separated alternative, put the SSH command in a code block, and use a table to compare the two browser addresses:
+```
 
+The launcher retrieves the bridge token over SSH, opens a new Blender session with the bridge loaded, and creates the encrypted tunnels. Verify the SSH fingerprint on first connection. Keep the launcher’s PowerShell window and the demo Blender instance open while using the app. Your existing Blender session is not reused or closed. No inbound Windows firewall rule or publicly exposed Blender port is needed.
 ## Windows port conflict workaround
 
 The Studio service on Spark uses port `8081` (previously `8080`). If VS Code is already forwarding local port `8081`, stop that forwarding in its **Ports** panel before starting the demo launcher.
